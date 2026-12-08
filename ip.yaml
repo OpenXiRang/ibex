@@ -88,7 +88,6 @@ params:
     values:
     - RV32BNone
     - RV32BBalanced
-    - RV32BOTEarlGrey
     - RV32BFull
     default: RV32BNone
   rv32M:
