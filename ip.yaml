@@ -262,6 +262,7 @@ emit:
   - third_party/ibex/vendor/pulp_common_cells/rtl/stream_fork.sv
   - third_party/ibex/vendor/pulp_common_cells/rtl/stream_join_dynamic.sv
   - third_party/ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_buf.sv
+  - third_party/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_sec_anchor_buf.sv
   - third_party/ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_clock_gating.sv
   - third_party/ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_ram_1p_pkg.sv
   - third_party/ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_clock_mux2.sv
