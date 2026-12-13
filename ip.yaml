@@ -1,10 +1,11 @@
 name: ibex
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: ip
+layer: L4
 lang: sv
 identity:
-  slug: ibex-tapeout-foreign
+  slug: ibex-openxirang-foreign
   display_name: Ibex
   summary: lowRISC's RV32 core, the one inside OpenTitan, taken as a black box.
   category: processor
@@ -19,13 +20,12 @@ contract:
     shape: none
     aw: 32
     dw: 32
+socket:
+  kind: core
+  tier: M
+  iface: RegManager
+  coherent: false
 params:
-  # 这 5 个不是标量，本版留在默认值上：
-  #   PMPRstAddr = [34'h0,34'h0,34'h0,34'h0,34'h0,34'h0,34'
-  #   PMPRstCfg = [6'b0,6'b0,6'b0,6'b0,6'b0,6'b0,6'b0,6'b0
-  #   RndCnstIbexKey = 128'h14e8cecae3040d5e12286bb3cc113298
-  #   RndCnstIbexNonce = 64'hf79780bc735f3843
-  #   RndCnstLfsrPerm = 160'd17247228450594708593364553037701681
   baseIsa:
     type: choice
     values:
@@ -153,6 +153,16 @@ features:
   writebackStage:
     type: bool
     default: false
+test:
+  noarea:
+  - baseIsa
+  - cheriotRevBitmapAddrWidth
+  - cheriotRevBitmapBaseAddr
+  - csrMimpId
+  - csrMvendorId
+  - dbgHwBreakNum
+  - dmAddrMask
+  - dmBaseAddr
 emit:
 - kind: foreign
   lang: sv
@@ -319,7 +329,6 @@ emit:
     active: low
     sync: true
   ports:
-  # 取指与访存各一条 Ibex 自己的简单存储协议：req/gnt/rvalid，不是 AXI
   - endpoint: instr
     kind: transaction
     role: manager
@@ -334,23 +343,19 @@ emit:
     kind: event
     role: sink
     prefix: irq_
-  # 安全告警：SecureIbex 打开时才有内容，端口一直在
   - endpoint: alert
     kind: event
     role: source
     prefix: alert_
-  # 指令缓存的 SRAM 配置引脚，交给实现存储的那一方
   - endpoint: ram
     kind: physical
     type: IbexRamCfg
     prefix: ram_cfg_
-  # 取指扰码的密钥请求，iCacheScramble 打开时才用
   - endpoint: scramble
     kind: transaction
     role: manager
     profile: ibex-scramble
     prefix: scramble_
-  # CHERIoT 的撤销位图通路，cheriotEnableI 为真时才走
   - endpoint: trvk
     kind: transaction
     role: manager
@@ -376,18 +381,6 @@ emit:
   - 存储口是 Ibex 自己的 req/gnt/rvalid，不是 AXI；要挂总线得在外面加桥
   - rvfi 那组端口要 RVFI 宏才存在，本声明不含
   - PMP 的复位配置与三个随机常数是数组，不是标量，留在默认值上
-test:
-  # 上游没有预编译的固件：examples/simple_system 要 RISC-V 工具链现编。
-  # 所以这一版没有上游测试，只有逐点展开与声明回执。工具链接上再补
-  noarea:
-  - baseIsa
-  - cheriotRevBitmapAddrWidth
-  - cheriotRevBitmapBaseAddr
-  - csrMimpId
-  - csrMvendorId
-  - dbgHwBreakNum
-  - dmAddrMask
-  - dmBaseAddr
 targets:
   foreign:
     driver: foreign
