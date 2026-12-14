@@ -13,7 +13,7 @@ identity:
   - riscv
   ip_family: ibex
   integration_profile: []
-  maturity: planned
+  maturity: simulated
 contract:
   version: 1
   ctrl:
@@ -154,6 +154,19 @@ features:
     type: bool
     default: false
 test:
+  upstream:
+  - name: smoke
+    task: smoke
+    timeout: 180
+    when:
+      rv32E: false
+      pmpEnable: false
+      iCache: false
+      secureIbex: false
+      writebackStage: false
+      rv32M: RV32MFast
+      rv32B: RV32BNone
+      regFile: RegFileFF
   noarea:
   - baseIsa
   - cheriotRevBitmapAddrWidth
@@ -396,3 +409,7 @@ sched:
       req_to_rsp: false
       rdy_to_req: false
       rsp_to_req: false
+
+tasks:
+  smoke:
+    run: bash htest/smoke.sh
